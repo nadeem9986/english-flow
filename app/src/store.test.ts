@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from './types';
-import { readingDurationSeconds, wordCount } from './store';
+import { readingDurationSeconds, wordCount, wordsPerSecond } from './store';
 
 describe('wordCount', () => {
   it('counts words across whitespace and newlines', () => {
@@ -24,5 +24,16 @@ describe('readingDurationSeconds', () => {
 
   it('clamps unusable wpm values', () => {
     expect(readingDurationSeconds(100, 0)).toBeCloseTo(readingDurationSeconds(100, 20));
+  });
+});
+
+describe('wordsPerSecond', () => {
+  it('converts wpm to words per second', () => {
+    expect(wordsPerSecond(120)).toBeCloseTo(2);
+    expect(wordsPerSecond(90)).toBeCloseTo(1.5);
+  });
+
+  it('clamps unusable wpm values', () => {
+    expect(wordsPerSecond(0)).toBeCloseTo(wordsPerSecond(20));
   });
 });

@@ -24,6 +24,10 @@ export const DEFAULT_SETTINGS: Settings = {
   countdownSeconds: 3,
 };
 
+export const MIN_WPM = 60;
+export const MAX_WPM = 220;
+export const WPM_STEP = 5;
+
 export type RecordingKind = 'scripted' | 'retell' | 'topic';
 
 export interface RecordingMeta {

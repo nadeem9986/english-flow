@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Script, Settings } from './types';
+import { MAX_WPM, MIN_WPM, WPM_STEP } from './types';
 import { loadScripts, loadSettings, saveSettings } from './store';
 import { Scripts } from './Scripts';
 import { Reader } from './Reader';
@@ -42,7 +43,7 @@ export default function App() {
   };
 
   if (openScript) {
-    return <Reader script={openScript} settings={settings} onExit={() => setOpenScript(null)} />;
+    return <Reader script={openScript} settings={settings} onUpdateSettings={updateSettings} onExit={() => setOpenScript(null)} />;
   }
 
   return (
@@ -122,9 +123,9 @@ export default function App() {
             Reading speed: {settings.wpm} wpm
             <input
               type="range"
-              min={60}
-              max={220}
-              step={5}
+              min={MIN_WPM}
+              max={MAX_WPM}
+              step={WPM_STEP}
               value={settings.wpm}
               onChange={(e) => updateSettings({ wpm: Number(e.target.value) })}
             />

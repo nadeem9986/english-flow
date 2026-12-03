@@ -48,3 +48,8 @@ export function readingDurationSeconds(words: number, wpm: number): number {
   const safeWpm = Math.max(20, wpm);
   return words / (safeWpm / 60);
 }
+
+/** Words per second at the given words-per-minute. */
+export function wordsPerSecond(wpm: number): number {
+  return Math.max(20, wpm) / 60;
+}

@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countdownSeconds: 3,
 };
 
-export type RecordingKind = 'scripted' | 'retell';
+export type RecordingKind = 'scripted' | 'retell' | 'topic';
 
 export interface RecordingMeta {
   id: string;

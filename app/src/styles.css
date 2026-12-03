@@ -60,6 +60,8 @@ button {
   .editor textarea,
   .badge,
   .theme-toggle,
+  .chip,
+  .topic-card,
   .header-divider {
     transition:
       background-color 220ms ease,
@@ -670,5 +672,98 @@ input[type='range'] {
   max-height: 60vh;
   border-radius: 12px;
   background: #000;
+  margin: 8px 0;
+}
+
+/* Topics tab: random impromptu speaking topics */
+.topics {
+  margin-top: 8px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+}
+
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 16px 16px;
+  text-align: center;
+}
+
+.topic-text {
+  font-size: 1.5rem;
+  line-height: 1.35;
+  margin: 14px 0 10px;
+}
+
+.topic-card-controls {
+  justify-content: center;
+}
+
+.badge.topic {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.topic-timer {
+  text-align: center;
+  margin: 18px 0 6px;
+}
+
+.timer-durations,
+.topic-timer-controls {
+  justify-content: center;
+}
+
+.timer-display {
+  font-family: var(--mono);
+  font-size: 2.8rem;
+  margin: 6px 0;
+}
+
+.timer-done {
+  color: var(--accent);
+}
+
+.frameworks {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.frameworks summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.frameworks ul {
+  padding-left: 18px;
+}
+
+.frameworks li {
   margin: 8px 0;
 }

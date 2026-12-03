@@ -66,13 +66,17 @@ export function Recordings() {
 
   return (
     <div className="recordings">
-      {items.length === 0 && <p className="empty">No recordings yet. Record an attempt from any script.</p>}
+      {items.length === 0 && (
+        <p className="empty">No recordings yet. Record an attempt from any script or topic.</p>
+      )}
       <ul className="rec-list">
         {items.map((r) => (
           <li key={r.id} className="rec-item">
             <div className="rec-head">
               <span className="script-name">{r.scriptName || 'Practice'}</span>
-              <span className={`badge ${r.kind}`}>{r.kind === 'retell' ? 'Retell' : 'Reading'}</span>
+              <span className={`badge ${r.kind}`}>
+                {r.kind === 'retell' ? 'Retell' : r.kind === 'topic' ? 'Topic' : 'Reading'}
+              </span>
               {r.hasVideo && <span className="badge">Video</span>}
             </div>
             <div className="rec-meta">

@@ -4,8 +4,9 @@ import { loadScripts, loadSettings, saveSettings } from './store';
 import { Scripts } from './Scripts';
 import { Reader } from './Reader';
 import { Recordings } from './Recordings';
+import { Topics } from './Topics';
 
-type View = 'scripts' | 'recordings';
+type View = 'scripts' | 'topics' | 'recordings';
 
 export default function App() {
   const [scripts, setScripts] = useState<Script[]>(() => loadScripts());
@@ -90,6 +91,16 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={view === 'topics' ? 'tab active' : 'tab'}
+          onClick={() => {
+            setView('topics');
+            setShowSettings(false);
+          }}
+        >
+          Topics
+        </button>
+        <button
+          type="button"
           className={view === 'recordings' ? 'tab active' : 'tab'}
           onClick={() => {
             setView('recordings');
@@ -167,7 +178,11 @@ export default function App() {
         </section>
       )}
 
-      <main>{view === 'scripts' ? <Scripts scripts={scripts} setScripts={setScripts} onOpen={setOpenScript} /> : <Recordings />}</main>
+      <main>
+        {view === 'scripts' && <Scripts scripts={scripts} setScripts={setScripts} onOpen={setOpenScript} />}
+        {view === 'topics' && <Topics />}
+        {view === 'recordings' && <Recordings />}
+      </main>
 
       <footer className="app-footer">
         <p>Your scripts and recordings stay on this device. No account needed.</p>

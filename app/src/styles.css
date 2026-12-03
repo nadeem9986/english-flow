@@ -553,6 +553,34 @@ input[type='range'] {
   width: 100%;
 }
 
+.speed-row {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.speed-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.speed-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed-controls input[type='range'] {
+  flex: 1;
+}
+
+.speed-btn {
+  padding: 6px 14px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .record-bar {
   display: flex;
   align-items: center;

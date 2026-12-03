@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Script, Settings } from './types';
-import { readingDurationSeconds, wordCount } from './store';
+import { MAX_WPM, MIN_WPM, WPM_STEP } from './types';
+import { readingDurationSeconds, wordCount, wordsPerSecond } from './store';
 import { useRecorder } from './useRecorder';
 import { useCamera } from './useCamera';
 
 interface Props {
   script: Script;
   settings: Settings;
+  onUpdateSettings: (patch: Partial<Settings>) => void;
   onExit: () => void;
 }
 
 type Phase = 'ready' | 'countdown' | 'playing' | 'paused' | 'retell';
 
-export function Reader({ script, settings, onExit }: Props) {
+export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>('ready');
   const [countdown, setCountdown] = useState(settings.countdownSeconds);
   const [progress, setProgress] = useState(0); // logical fraction 0..1, survives resize
@@ -232,6 +234,45 @@ export function Reader({ script, settings, onExit }: Props) {
           onChange={(e) => applyProgress(Number(e.target.value) / 1000)}
           aria-label="Reading position"
         />
+      </div>
+
+      <div className="speed-row">
+        <span className="speed-label">
+          Speed: {settings.wpm} wpm &middot; {wordsPerSecond(settings.wpm).toFixed(1)} words/sec
+        </span>
+        <div className="speed-controls">
+          <button
+            type="button"
+            className="ghost speed-btn"
+            aria-label="Slower"
+            disabled={settings.wpm <= MIN_WPM}
+            onClick={() =>
+              onUpdateSettings({ wpm: Math.max(MIN_WPM, settings.wpm - WPM_STEP) })
+            }
+          >
+            &minus;
+          </button>
+          <input
+            type="range"
+            min={MIN_WPM}
+            max={MAX_WPM}
+            step={WPM_STEP}
+            value={settings.wpm}
+            onChange={(e) => onUpdateSettings({ wpm: Number(e.target.value) })}
+            aria-label="Reading speed in words per minute"
+          />
+          <button
+            type="button"
+            className="ghost speed-btn"
+            aria-label="Faster"
+            disabled={settings.wpm >= MAX_WPM}
+            onClick={() =>
+              onUpdateSettings({ wpm: Math.min(MAX_WPM, settings.wpm + WPM_STEP) })
+            }
+          >
+            +
+          </button>
+        </div>
       </div>
 
       <div className="controls">

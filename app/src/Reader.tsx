@@ -23,6 +23,9 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
   const contentRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const lastTickRef = useRef(0);
+  // Hand-scrolling: tracks an in-progress drag and holds the auto-scroll while dragging.
+  const dragRef = useRef<{ startY: number; startProgress: number; moved: boolean } | null>(null);
+  const dragHoldRef = useRef(false);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   const recorder = useRecorder();
   const camera = useCamera();
@@ -86,7 +89,7 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
     const tick = (now: number) => {
       const dt = (now - lastTickRef.current) / 1000;
       lastTickRef.current = now;
-      if (pxPerSec > 0 && total > 0) {
+      if (!dragHoldRef.current && pxPerSec > 0 && total > 0) {
         const next = progressRef.current + (pxPerSec * dt) / total;
         if (next >= 1) {
           applyProgress(1);
@@ -156,6 +159,42 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
     setPhase('retell');
   };
 
+  // Hand-scroll: drag the text up or down to move through it. A short touch
+  // without movement stays a tap, so tap play/pause keeps working.
+  const onViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragRef.current = { startY: e.clientY, startProgress: progressRef.current, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onViewportPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.abs(dy) < 8) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      dragHoldRef.current = true;
+    }
+    const total = scrollablePx();
+    if (total > 0) {
+      // Finger up moves the text up (forward), finger down moves it back.
+      applyProgress(drag.startProgress - dy / total);
+    }
+  };
+
+  const endViewportDrag = (e: React.PointerEvent<HTMLDivElement>, allowTap: boolean) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    dragHoldRef.current = false;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    if (allowTap && drag && !drag.moved) {
+      togglePlay();
+    }
+  };
+
   // Tap anywhere on the reading screen toggles play/pause.
   const togglePlay = () => {
     if (phase === 'playing' || phase === 'countdown') {
@@ -206,10 +245,17 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
           className={cameraOn ? 'viewport camera-on' : 'viewport'}
           ref={viewportRef}
           style={{ fontSize: settings.fontSize, lineHeight: settings.lineHeight }}
-          onClick={togglePlay}
+          onPointerDown={onViewportPointerDown}
+          onPointerMove={onViewportPointerMove}
+          onPointerUp={(e) => endViewportDrag(e, true)}
+          onPointerCancel={(e) => endViewportDrag(e, false)}
           role="button"
           tabIndex={0}
-          aria-label={phase === 'playing' || phase === 'countdown' ? 'Tap to pause' : 'Tap to play'}
+          aria-label={
+            phase === 'playing' || phase === 'countdown'
+              ? 'Tap to pause, drag to scroll'
+              : 'Tap to play, drag to scroll'
+          }
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();

@@ -156,6 +156,15 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
     setPhase('retell');
   };
 
+  // Tap anywhere on the reading screen toggles play/pause.
+  const togglePlay = () => {
+    if (phase === 'playing' || phase === 'countdown') {
+      pause();
+    } else if (phase === 'paused' || phase === 'ready') {
+      beginCountdown();
+    }
+  };
+
   const fmt = (ms: number) => {
     const s = Math.floor(ms / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -197,6 +206,16 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
           className={cameraOn ? 'viewport camera-on' : 'viewport'}
           ref={viewportRef}
           style={{ fontSize: settings.fontSize, lineHeight: settings.lineHeight }}
+          onClick={togglePlay}
+          role="button"
+          tabIndex={0}
+          aria-label={phase === 'playing' || phase === 'countdown' ? 'Tap to pause' : 'Tap to play'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              togglePlay();
+            }
+          }}
         >
           {cameraOn && (
             <>
@@ -215,6 +234,11 @@ export function Reader({ script, settings, onUpdateSettings, onExit }: Props) {
           {phase === 'countdown' && (
             <div className="countdown" role="status">
               {countdown}
+            </div>
+          )}
+          {phase === 'paused' && (
+            <div className="tap-hint" aria-hidden="true">
+              <span className="tap-hint-play" />
             </div>
           )}
         </div>
